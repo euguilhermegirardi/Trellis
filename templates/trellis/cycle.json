@@ -5,5 +5,6 @@
   "maxRounds": 3,
   "planPath": "docs/PLAN.md",
   "reportDir": "docs/reports",
+  "reportTemplate": "docs/reports/TEMPLATE.md",
   "checks": ["npm run format:check", "npm run lint", "npm run typecheck", "npm test"]
 }

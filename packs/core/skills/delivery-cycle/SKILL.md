@@ -64,7 +64,8 @@ retest (step 2), counting toward the same rounds.
 
 ## 5. Morning report (always, delivered or stopped)
 
-When finishing **or** stopping, write the report from `templates/morning-report.md` (metrics in the header plus
+When finishing **or** stopping, write the report from the template named by `reportTemplate` in the settings (the Trellis template
+`templates/morning-report.md` unless the project keeps its own, in its own language; metrics in the header plus
 sections) and commit it on the branch. It is the first thing the human reads: start with "In one line" and "Needs
 you"; do not paste transcripts. Note during the cycle the rounds, failures by type, decisions taken where the
 specification was silent, and what blocked, so nothing is rebuilt from memory. A stopped cycle explains where, why
@@ -84,6 +85,7 @@ Run the `close-and-pr` skill.
   "maxRounds": 3,
   "planPath": "docs/PLAN.md",
   "reportDir": "docs/reports",
+  "reportTemplate": "docs/reports/TEMPLATE.md",
   "checks": ["npm run format:check", "npm run lint", "npm run typecheck", "npm test"]
 }
 ```
