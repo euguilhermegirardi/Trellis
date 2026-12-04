@@ -1,7 +1,13 @@
 #!/usr/bin/env bash
-# Trellis pre-commit: secret scan, then the living-document gate (a no-op without .trellis/living-doc.json).
-# Project-specific checks can be added below.
+# Trellis pre-commit: secret scan, the living-document gate (a no-op without .trellis/living-doc.json), then the
+# project's own checks: every executable file in .githooks/pre-commit.d/ runs in name order (10-format, 20-lint, ...).
+# The installer never touches pre-commit.d, so project checks survive upgrades.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 "$here/scan-secrets.sh"
 "$here/living-doc-check.sh"
+if [ -d "$here/pre-commit.d" ]; then
+  for check in "$here"/pre-commit.d/*; do
+    if [ -f "$check" ] && [ -x "$check" ]; then "$check"; fi
+  done
+fi
