@@ -9,7 +9,7 @@ What it does, for the core pack plus each selected stack pack:
   rules/*.md           -> <target>/.claude/rules/
   hooks/<file>         -> <target>/.claude/hooks/        (Claude Code hooks, executable)
   hooks/git/<file>     -> <target>/.githooks/            (git hooks; sets core.hooksPath locally)
-  scripts/<file>       -> <target>/scripts/
+  scripts/<file>       -> <target>/scripts/   (plus this repo's living-doc-log.mjs and run-unattended.sh for the core pack)
   fragments/*.md       -> managed blocks inside <target>/CLAUDE.md (replaced on every run)
   templates/trellis/*  -> <target>/.trellis/             (only when missing; never overwritten)
 It also merges the guard hook registration and a deny list into <target>/.claude/settings.json without
@@ -29,6 +29,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+CORE_PROJECT_SCRIPTS = ("living-doc-log.mjs", "run-unattended.sh")
 ROOT = Path(os.environ.get("TRELLIS_ROOT") or Path(__file__).resolve().parent.parent)
 PACKS = ROOT / "packs"
 
@@ -126,6 +127,11 @@ def pack_files(pack):
     for f in sorted((pack / "scripts").glob("*")) if (pack / "scripts").is_dir() else []:
         if f.is_file():
             yield f, "scripts/" + f.name, f.suffix in (".sh", ".mjs", ".py")
+    if pack.name == "core":
+        # Project tools that live in this repository's own scripts/ folder; the skills and hooks call them.
+        for name in CORE_PROJECT_SCRIPTS:
+            if (ROOT / "scripts" / name).is_file():
+                yield ROOT / "scripts" / name, "scripts/" + name, True
 
 
 def shift_headings(text):
