@@ -147,6 +147,13 @@ check "trust check: refuses a folder Claude Code does not trust" "[ $RC = 1 ] &&
 printf '{"projects":{"%s":{"hasTrustDialogAccepted":true}}}\n' "$REPO" > "$HOMEDIR/.claude.json"
 launch deliver
 check "trust check: passes once the folder is trusted" "[ $RC = 0 ] && [ \"\$(calls)\" = 1 ]"
+rm -f "$HOMEDIR/trusted-link"; ln -s "$REPO" "$HOMEDIR/trusted-link"
+printf '{"projects":{"%s":{"hasTrustDialogAccepted":true}}}\n' "$HOMEDIR/trusted-link" > "$HOMEDIR/.claude.json"
+launch deliver --dry-run
+check "trust check: a stored path spelled differently (link, letter case) still counts" "! printf '%s' \"\$OUT\" | grep -q 'does not trust'"
+printf '{"projects":{"%s":{"hasTrustDialogAccepted":false}}}\n' "$HOMEDIR/trusted-link" > "$HOMEDIR/.claude.json"
+launch deliver --dry-run
+check "trust check: an untrusted entry for the same folder still refuses" "[ $RC = 1 ] && printf '%s' \"\$OUT\" | grep -q 'does not trust'"
 
 setup
 cat > "$REPO/.trellis/unattended.json" <<'JSON'

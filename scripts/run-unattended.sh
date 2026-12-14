@@ -134,7 +134,19 @@ for p in (sys.argv[1], real):
         if parent == p:
             break
         p = parent
-sys.exit(0 if any(projects.get(t, {}).get("hasTrustDialogAccepted") for t in targets) else 1)
+if any(projects.get(t, {}).get("hasTrustDialogAccepted") for t in targets):
+    sys.exit(0)
+# The stored key may spell the same folder differently (macOS ignores letter case, links): compare the folders themselves.
+for key, val in projects.items():
+    if not val.get("hasTrustDialogAccepted"):
+        continue
+    for t in targets:
+        try:
+            if os.path.samefile(key, t):
+                sys.exit(0)
+        except OSError:
+            pass
+sys.exit(1)
 TRUST
 fi
 git worktree prune
