@@ -256,7 +256,8 @@ if [ -n "$(git status --porcelain)" ]; then git stash -u -q -m "unattended $DATE
 [ "$(git rev-list --count "origin/$BASE..HEAD")" -gt 0 ] || fail "branch $BRANCH has no commits beyond $BASE"
 
 git push -q -u origin "$BRANCH" || fail "push of $BRANCH failed"
-if gh pr view "$BRANCH" >/dev/null 2>&1; then
+# Only an OPEN pull request counts: `gh pr view` also finds old merged or closed ones for a reused branch name.
+if [ -n "$(gh pr list --head "$BRANCH" --state open --json url --jq '.[0].url' 2>/dev/null)" ]; then
   log "A pull request already exists for $BRANCH (the push updated it)."
 else
   TITLE="$UNIT - unattended run $DATE ($OUTCOME)"

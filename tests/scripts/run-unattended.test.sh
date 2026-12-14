@@ -43,7 +43,7 @@ cat > "$BIN/gh" <<'FAKE'
 case "${1:-} ${2:-}" in
   "auth status") exit 0 ;;
   "pr list") [ -n "${FAKE_OPEN_PR:-}" ] && echo "$FAKE_OPEN_PR"; exit 0 ;;
-  "pr view") exit 1 ;;
+  "pr view") [ -n "${FAKE_CLOSED_PR:-}" ] && exit 0; exit 1 ;;
   "pr create") echo "GH $*" >> "$FAKE_LOG"; echo "https://example.invalid/pr/1"; exit 0 ;;
 esac
 exit 0
@@ -133,6 +133,11 @@ OUT="$(cd "$REPO" && PATH="$BIN:$PATH" HOME="$HOMEDIR" FAKE_OPEN_PR=https://exam
 check "open PR: refuses and names it" "[ $RC = 1 ] && printf '%s' \"\$OUT\" | grep -q 'already has an open pull request' && [ \"\$(calls)\" = 0 ]"
 OUT="$(cd "$REPO" && PATH="$BIN:$PATH" HOME="$HOMEDIR" FAKE_OPEN_PR=https://example.invalid/pr/9 TRELLIS_REPEAT=1 FAKE_MODE=deliver FAKE_LOG="$LOGF" FAKE_DIR="$FAKE_DIR" bash scripts/run-unattended.sh 2>&1)"; RC=$?
 check "open PR: TRELLIS_REPEAT=1 overrides" "[ $RC = 0 ] && [ \"\$(calls)\" = 1 ]"
+
+# ---------- an old merged/closed PR on a reused branch name must not hide the new one
+setup
+OUT="$(cd "$REPO" && PATH="$BIN:$PATH" HOME="$HOMEDIR" FAKE_CLOSED_PR=1 FAKE_MODE=deliver FAKE_LOG="$LOGF" FAKE_DIR="$FAKE_DIR" bash scripts/run-unattended.sh 2>&1)"; RC=$?
+check "closed PR on the branch name: a new PR is still created" "[ $RC = 0 ] && grep -q 'GH pr create' '$LOGF'"
 
 setup; git -C "$REPO" worktree add -q "$W/extra" -b extra-branch 2>/dev/null; launch deliver
 check "extra worktree: refuses" "[ $RC = 1 ] && printf '%s' \"\$OUT\" | grep -q 'worktrees' && [ \"\$(calls)\" = 0 ]"
